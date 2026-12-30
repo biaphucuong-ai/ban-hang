@@ -15,7 +15,7 @@ function tron(a, b) {
   return r;
 }
 const emailTu = t => { t = t.trim().toLowerCase(); return t.includes('@') ? t : t + '@phucuong.example.com'; };
-const loiVN = x => ({ 'auth/invalid-credential': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/wrong-password': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/user-not-found': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/invalid-email': 'Tên đăng nhập chỉ dùng chữ không dấu, số, dấu chấm.', 'auth/too-many-requests': 'Nhập sai nhiều lần, đợi vài phút rồi thử lại.', 'auth/network-request-failed': 'Không có mạng.', 'auth/email-already-in-use': 'Tên đăng nhập này đã có.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.' })[x?.code] || 'Chưa làm được, thử lại giúp.' + (x?.code ? ' (' + x.code + ')' : '');
+const loiVN = x => ({ 'auth/invalid-credential': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/wrong-password': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/user-not-found': 'Sai tên đăng nhập hoặc mật khẩu.', 'auth/invalid-email': 'Tên đăng nhập viết liền, không dấu. Chủ quán gõ đủ địa chỉ Gmail.', 'auth/too-many-requests': 'Nhập sai nhiều lần, đợi vài phút rồi thử lại.', 'auth/network-request-failed': 'Không có mạng.', 'auth/email-already-in-use': 'Tên đăng nhập này đã có.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.' })[x?.code] || 'Chưa làm được, thử lại giúp.' + (x?.code ? ' (' + x.code + ')' : '');
 
 function moGoogle() {
   const F = window.Fire, app = F.initializeApp(CAU_HINH.firebase), auth = F.getAuth(app);
@@ -30,7 +30,7 @@ function dangNhap() {
     let hoi = '';
     const ve = () => {
       document.body.classList.add('chua-vao');
-      man.innerHTML = `<form class="vao"><h1>Đăng nhập</h1><p>Dành cho người của quán.</p><label>Tên đăng nhập hoặc email<input name="t" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="m" type="password" autocomplete="current-password" required></label><p class="bao-loi" role="alert"></p><button class="chinh">Vào</button><button type="button" data-quen>Quên mật khẩu (chủ quán)</button></form>`;
+      man.innerHTML = `<form class="vao"><h1>Đăng nhập</h1><p>Chủ quán gõ đủ địa chỉ Gmail. Nhân viên gõ tên được cấp.</p><label>Tên đăng nhập hoặc email<input name="t" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input name="m" type="password" autocomplete="current-password" required></label><p class="bao-loi" role="alert"></p><button class="chinh">Vào</button><button type="button" data-quen>Quên mật khẩu (chủ quán)</button></form>`;
       const f = man.querySelector('form'), bao = t => f.querySelector('.bao-loi').textContent = t; bao(hoi);
       f.onsubmit = async x => { x.preventDefault(); bao(''); const b = f.querySelector('.chinh'); b.disabled = true; try { await F.signInWithEmailAndPassword(auth, emailTu(f.t.value), f.m.value); } catch (e) { bao(loiVN(e)); } b.disabled = false; };
       f.querySelector('[data-quen]').onclick = async () => { if (!f.t.value.includes('@')) return bao('Nhập email của chủ quán ở ô trên. Nhân viên quên mật khẩu thì nhờ chủ quán tạo tên mới.'); try { await F.sendPasswordResetEmail(auth, f.t.value.trim()); bao('Đã gửi thư đặt lại mật khẩu, xem hộp thư.'); } catch (e) { bao(loiVN(e)); } };
